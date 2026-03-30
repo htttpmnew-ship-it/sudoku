@@ -1,0 +1,324 @@
+extra = [[".",".",".",".",".",".",".",".","."],[".","9",".",".","1",".",".","3","."],[".",".","6",".","2",".","7",".","."],[".",".",".","3",".","4",".",".","."],["2","1",".",".",".",".",".","9","8"],[".",".",".",".",".",".",".",".","."],[".",".","2","5",".","6","4",".","."],[".","8",".",".",".",".",".","1","."],[".",".",".",".",".",".",".",".","."]]
+class Helper:
+    def __init__(self, row, col):
+        self.last_num = set()
+        self.pos = (row, col)
+
+class Solution(object):  
+    def is_valid_block(self ,block, num):
+        check = 0
+        # print("here the block : ",block)
+        for i in range(9):
+            
+            if block[i] == num:
+                check +=1
+                # print("i see it ")
+        if check >= 1:
+            return False 
+
+        return True
+
+    def is_valid(self, num ,pos , sudo):
+        # check the row
+        for i in range(9):
+            if sudo[pos[0]][i] == num and pos[1] != i:
+                return False
+
+        # check the col
+        for j in range(9):
+            if sudo[j][pos[1]] == num and pos[0] != j:
+                return False
+
+        row = 0
+        col = 0
+        # check = 0
+        block = []
+        #check the square
+        start_row = (pos[0] // 3)*3
+        start_col = (pos[1] // 3)*3
+        for i in range(3):
+            for j in range(3):
+                row = start_row + i
+                col = start_col  + j 
+                block.append(sudo[row][col])
+        if not self.is_valid_block(block, num): return False
+   
+
+        return True
+
+
+
+    def print_grid(self , sudo):
+        for i in range(9):
+            if i % 3 == 0 and i != 0:
+                print("--- + --- + ----")
+            for j in range(9):
+                if j % 3 == 0 and j !=0:
+                    print(" | ",end = "")
+                print(sudo[i][j],end = "")
+            print()
+
+
+    def solveSudoku(self, sudoku):
+
+        empty = []
+        stack = []
+        for i in range(9):
+            for j in range(9):
+                if sudoku[i][j] == ".":
+                    # print(i,j)
+                    empty.append((i, j))
+        if not empty:
+            return
+        pos = empty[0]
+        check = 0
+        i, j = pos
+        stack.append(Helper(i, j))
+        helper = stack
+        while stack:
+            check = 0
+    
+            helper = stack[-1]
+            for num in range(1, 10):
+                num = str(num)
+                if num in helper.last_num:
+                    continue
+                else:
+
+                    is_validate = self.is_valid(num, helper.pos, sudoku)
+                    if is_validate == True:
+                        i, j = helper.pos
+                        sudoku[i][j] = num
+                        helper.last_num.add(str(num))
+
+                        check = 1
+                        break
+                    
+            if check == 0:
+                x, y= helper.pos
+                # print(f"Backtracking from {helper.pos}, resetting value {sudoku[x][y]}")
+                sudoku[x][y] = "."
+                stack.pop()
+
+                # check = 1
+            #if that is the first time that it creat like if not == 0 that mean is the last one found a partener 
+            else:
+                if len(stack) == len(empty):
+                    return 
+                # print("Next empty position:", pos)
+
+                (i, j) = empty[len(stack)]
+                stack.append(Helper(i, j))
+
+
+          
+        # self.print_grid(sudoku)
+
+    # solveSudoku(sudoku)
+s = Solution()
+s.solveSudoku(extra)
+s.print_grid(extra)
+
+# sudoku = [
+#     [5,3,0,0,7,0,0,0,0],
+#     [6,0,0,1,9,5,0,0,0],
+#     [0,9,8,0,0,0,0,6,0],
+
+#     [8,0,0,0,6,0,0,0,3],
+#     [4,0,0,8,0,3,0,0,1],
+#     [7,0,0,0,2,0,0,0,6],
+
+#     [0,6,0,0,0,0,2,8,0],
+#     [0,0,0,4,1,9,0,0,5],
+#     [0,0,0,0,8,0,0,7,9]
+# ]
+# sudo = [[5,3,".",".",7,".",".",".","."],
+#          [6,".",".",1,9,5,".",".","."],
+#          [".",9,".",".",".",".",".",6,"."],
+#          [8,".",".",".",6,".",".",".",3],
+#          [4,".",".",8,".",3,".",".",1],
+#          [7,".",".",".",2,".",".",".",6],
+#          [".",6,".",".",".",".",2,8,"."],
+#          [".",".",".",4,1,9,".",".",5],
+#          [".",".",".",".",8,".",".",7,9]]
+
+# board = [["5","3",".",".","7",".",".",".","."],
+#          ["6",".",".","1","9","5",".",".","."],
+#          [".","9",".",".",".",".",".","6","."],
+#          ["8",".",".",".","6",".",".",".","3"],
+#          ["4",".",".","8",".","3",".",".","1"],
+#          ["7",".",".",".","2",".",".",".","6"],
+#          [".","6",".",".",".",".","2","8","."],
+#          [".",".",".","4","1","9",".",".","5"],
+#          [".",".",".",".","8",".",".","7","9"]]
+
+# #test Time Limit Exceeded en this board
+# extra = [[".",".",".",".",".",".",".",".","."],
+#          [".","9",".",".","1",".",".","3","."],
+#          [".",".","6",".","2",".","7",".","."],
+#          [".",".",".","3",".","4",".",".","."],
+#          ["2","1",".",".",".",".",".","9","8"],
+#          [".",".",".",".",".",".",".",".","."],
+#          [".",".","2","5",".","6","4",".","."],
+#          [".","8",".",".",".",".",".","1","."],
+#          [".",".",".",".",".",".",".",".","."]]
+# class Helper:
+#     def __init__(self, row, col):
+#         self.last_num = set()
+#         self.pos = (row, col)
+
+# class Solution(object):  
+#     def is_valid_block(self ,block, num):
+#         check = 0
+#         # print("here the block : ",block)
+#         for i in range(9):
+            
+#             if block[i] == num:
+#                 check +=1
+#                 # print("i see it ")
+#         if check >= 1:
+#             return False 
+
+#         return True
+
+#     def is_valid(self, num, pos, sudo):
+#         # check the row
+#         for i in range(9):
+#             if sudo[pos[0]][i] == num and pos[1] != i:
+#                 return False
+
+#         # check the col
+#         for j in range(9):
+#             if sudo[j][pos[1]] == num and pos[0] != j:
+#                 return False
+
+#         row = 0
+#         col = 0
+#         # check = 0
+#         block = []
+#         #check the square
+#         start_row = (pos[0] // 3)*3
+#         start_col = (pos[1] // 3)*3
+#         for i in range(3):
+#             for j in range(3):
+#                 row = start_row + i
+#                 col = start_col  + j 
+#                 block.append(sudo[row][col])
+#         if not self.is_valid_block(block, num): return False
+   
+
+#         return True
+
+#     #search on position of 0
+#     def empty_position(self , sudo):
+#         for i in range(9):
+#             for j in range(9):
+#                 if sudo[i][j] == ".":
+#                     # print(i,j)
+#                     return (i, j)
+#         return None
+
+
+#     def print_grid(self , sudo):
+#         for i in range(9):
+#             if i % 3 == 0 and i != 0:
+#                 print("--- + --- + ----")
+#             for j in range(9):
+#                 if j % 3 == 0 and j !=0:
+#                     print(" | ",end = "")
+#                 print(sudo[i][j],end = "")
+#             print()
+
+
+#     def solveSudoku(self, sudoku):
+#         #------------------ just for test ---------------
+#         # pos = self.empty_position(sudoku)
+#         # num = 5
+#         # num = str(num)
+#         # if self.is_valid(num , pos , sudoku) == True:
+#         #     print("yes")
+#         # else:
+#         #     print("no")
+#         # -------------------------------------------
+#         stack = []
+#         pos = self.empty_position(sudoku)
+#         check = 0
+#         i , j = pos
+    
+
+#         stack.append(Helper( i , j))
+#         helper = stack
+#         n = 0
+#         r = 0
+#         history = []
+#         while stack:
+#             check = 0
+#             n = 0
+#             r +=1
+#             helper = stack[-1]
+#             for num in range(1, 10):
+#                 num = str(num)
+#                 if num in helper.last_num:
+#                     continue
+#                 else:
+
+#                     is_validate = self.is_valid(num , helper.pos , sudoku)
+#                     if is_validate == True:
+#                         i, j= helper.pos
+#                         sudoku[i][j] = num
+#                         helper.last_num.add(str(num))
+
+#                         check = 1
+#                         break
+#             print("waiting .....")       
+#             if check == 0:
+#                 x, y= helper.pos
+#                 # print(f"Backtracking from {helper.pos}, resetting value {sudoku[x][y]}")
+#                 sudoku[x][y] ="."
+#                 history.append(stack[-1])
+#                 stack.pop()
+
+#                 # check = 1
+#             #if that is the first time that it creat like if not == 0 that mean is the last one found a partener 
+#             else:
+#                 pos = self.empty_position(sudoku)
+#                 # print("Next empty position:", pos)
+
+#                 (i , j) = pos
+#                 if pos is not None:
+#                     for test in history:
+#                         if test.pos == pos:
+#                             stack.append(test)
+#                             history.remove(test)
+#                             n = 1
+#                 if n == 0:
+#                     stack.append(Helper(i, j))
+#             if r == 100000:
+                
+#                 print(stack[-1].pos)
+#                 break 
+
+#         # if pos is None or not stack :
+#         #     break 
+#         #     else:
+
+#         #         pos = self.empty_position(sudoku)
+#         #         if pos is None or not stack :
+#         #             break 
+#         #         # print("Next empty position:", pos)
+
+#         #         (i , j) = pos
+#         #         stack.append(Helper(i, j))
+
+
+#             if pos is None or not stack :
+#                 break 
+          
+#         self.print_grid(sudoku)
+
+#     # solveSudoku(sudoku)
+
+# s = Solution()
+# s.solveSudoku(board)
+
+
